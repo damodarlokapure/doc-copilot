@@ -43,8 +43,17 @@ Keep `service_role` out of git, client bundles, and frontend env files.
 This app uses email auth only — no Google/SSO.
 
 1. Dashboard → **Authentication** → **Providers**.
-2. Leave **Email** enabled.
-3. For local dev, you may want **Authentication** → **Email** → disable "Confirm email" so sign-up works without inbox access (re-enable for production).
+2. Leave **Email** enabled. No OAuth provider is needed.
+3. Dashboard → **Authentication** → **URL Configuration**:
+	- Set **Site URL** to `http://localhost:5173` for local development.
+	- Add `http://localhost:5173/login` to **Redirect URLs**. The signup form sends confirmation links back to this URL.
+	- Add the deployed frontend origin and its `/login` URL when deploying; use the production origin as the production Site URL.
+4. Dashboard → **Authentication** → **Providers** → **Email**:
+	- Keep **Confirm email** enabled if you want to require email verification. The local form will display a message to check the inbox.
+	- For local-only testing without inbox access, you can turn confirmation off temporarily. Re-enable it for production.
+5. To deliver confirmation emails reliably in production, configure SMTP under **Project Settings** → **Authentication** (or the email/SMTP settings shown in your dashboard). The built-in sender is for testing and is rate limited.
+
+The frontend uses only the project URL and publishable/anon key. Never put the service-role key in `frontend/.env` or any `VITE_*` variable.
 
 ## 5. Database schema management
 
